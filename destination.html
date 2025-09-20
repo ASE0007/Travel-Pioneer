@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destinations - Travel Pioneer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ff6b35;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #ff6b35;
+        }
+
+        /* Mobile Menu Styles */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            padding: 1rem;
+            z-index: 999;
+        }
+
+        .mobile-menu.active {
+            display: block;
+        }
+
+        .mobile-menu-links {
+            list-style: none;
+        }
+
+        .mobile-menu-links li {
+            margin-bottom: 1rem;
+        }
+
+        .mobile-menu-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+            display: block;
+            padding: 0.5rem;
+        }
+
+        .mobile-menu-links a:hover {
+            color: #ff6b35;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 80vh;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255, 107, 53, 0.1), rgba(229, 90, 43, 0.1));
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            padding: 0 2rem;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero-content p {
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease 0.3s both;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            padding: 3rem 5%;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            text-align: center;
+        }
+
+        .filter-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-btn {
+            padding: 12px 30px;
+            background: white;
+            color: #666;
+            border: 2px solid transparent;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            box-shadow: 0 15px 35px rgba(255, 107, 53, 0.2);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: linear-gradient(135deg, #e55a2b, #d44a1a);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Destinations Grid */
+        .destinations-section {
+            padding: 6rem 5%;
+            background: white;
+        }
+
+        .destinations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .destination-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .destination-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+
+        .destination-image {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+        }
+
+        .destination-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .destination-card:hover .destination-image img {
+            transform: scale(1.1);
+        }
+
+        .destination-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.7));
+            display: flex;
+            align-items: flex-end;
+            padding: 2rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .destination-card:hover .destination-overlay {
+            opacity: 1;
+        }
+
+        .destination-overlay-content {
+            color: white;
+        }
+
+        .destination-overlay h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .destination-overlay p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .destination-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .destination-content {
+            padding: 2rem;
+        }
+
+        .destination-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .destination-subtitle {
+            color: #ff6b35;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .destination-description {
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .destination-features {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .feature-tag {
+            background: #f8f9fa;
+            color: #666;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .destination-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .destination-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .price-note {
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .explore-btn {
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .explore-btn:hover {
+            background: linear-gradient(135deg, #e55a2b, #d44a1a);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+        }
+
+        /* Featured Destination */
+        .featured-section {
+            padding: 6rem 5%;
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            text-align: center;
+        }
+
+        .featured-section h2 {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .featured-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .featured-text h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .featured-text p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        .featured-image {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .featured-image img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .featured-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 18px 40px;
+            background: white;
+            color: #ff6b35;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Newsletter Section */
+        .newsletter-section {
+            padding: 4rem 5%;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            text-align: center;
+        }
+
+        .newsletter-section h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .newsletter-section p {
+            color: #666;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .newsletter-form {
+            display: flex;
+            max-width: 500px;
+            margin: 0 auto;
+            gap: 1rem;
+        }
+
+        .newsletter-input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            outline: none;
+        }
+
+        .newsletter-btn {
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .newsletter-btn:hover {
+            background: linear-gradient(135deg, #e55a2b, #d44a1a);
+            transform: translateY(-2px);
+        }
+
+        /* Footer Styles */
+        footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 4rem 5% 2rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .footer-section h3 {
+            color: #ff6b35;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .footer-section a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-section a:hover {
+            color: #ff6b35;
+        }
+
+        .footer-section p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 0.8rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: #ff6b35;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #333;
+            color: #ccc;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+
+            .filter-buttons {
+                gap: 0.5rem;
+            }
+
+            .filter-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+
+            .destinations-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .featured-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .featured-section h2 {
+                font-size: 2rem;
+            }
+
+            .featured-text h3 {
+                font-size: 1.5rem;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .destinations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .destination-card {
+                margin: 0 1rem;
+            }
+
+            .filter-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ff6b35;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1001;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            color: #666;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #ff6b35;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-subtitle {
+            color: #ff6b35;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .modal-description {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .modal-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .modal-feature {
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .modal-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff6b35;
+            margin-bottom: 1rem;
+        }
+
+        .modal-cta {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .modal-cta:hover {
+            background: linear-gradient(135deg, #e55a2b, #d44a1a);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <a href="index.html" class="logo">Travel Pioneer</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about us.html">About Us</a></li>
+                <li><a href="destination.html" class="active">Destinations</a></li>
+                <li><a href="hotel_booking.html">Hotel Booking</a></li>
+                <li><a href="services.html">Services</a></li>
+            </ul>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+        </nav>
+        <div class="mobile-menu" id="mobileMenu">
+            <ul class="mobile-menu-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about us.html">About Us</a></li>
+                <li><a href="destination.html" class="active">Destinations</a></li>
+                <li><a href="hotel_booking.html">Hotel Booking</a></li>
+                <li><a href="services.html">Services</a></li>
+                <li><a href="Contact_Us.html">Contact Us</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Explore Amazing Destinations</h1>
+            <p>Discover breathtaking places around the world and create memories that will last a lifetime</p>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="filter-section">
+        <div class="filter-container">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All Destinations</button>
+                <button class="filter-btn" data-filter="adventure">Adventure</button>
+                <button class="filter-btn" data-filter="luxury">Luxury</button>
+                <button class="filter-btn" data-filter="cultural">Cultural</button>
+                <button class="filter-btn" data-filter="beach">Beach</button>
+                <button class="filter-btn" data-filter="mountain">Mountain</button>
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search destinations..." id="searchInput">
+                <button class="search-btn" id="searchBtn">🔍</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Destinations Grid -->
+    <section class="destinations-section">
+        <div class="loading" id="loadingIndicator">
+            <div class="spinner"></div>
+            <p>Loading amazing destinations...</p>
+        </div>
+        <div class="destinations-grid" id="destinationsGrid">
+            <!-- Destinations will be loaded dynamically via JavaScript -->
+        </div>
+    </section>
+
+    <!-- Featured Destination -->
+    <section class="featured-section">
+        <h2>Featured Destination</h2>
+        <div class="featured-content">
+            <div class="featured-text">
+                <h3>Kushtia Heritage & Nature</h3>
+                <p>Explore the cultural heart of Bangladesh in Kushtia, known for its rich musical heritage and scenic beauty along the banks of the Gorai River. Immerse yourself in the legacy of Nobel laureate Rabindranath Tagore and the soulful Baul music tradition that fills the air.</p>
+                <p>With its peaceful river landscapes, historic sites, and vibrant folk culture, Kushtia offers a soulful journey for travelers seeking both cultural depth and natural tranquility.</p>
+                <a href="#" class="cta-button" id="featuredCta">Plan Your Adventure</a>
+            </div>
+            <div class="featured-image">
+                <img src="assets/Kushtia.png" alt="Kushtia">
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter Section -->
+    <section class="newsletter-section">
+        <h3>Stay Updated with Travel Deals</h3>
+        <p>Subscribe to our newsletter and get exclusive travel deals, destination guides, and insider tips delivered straight to your inbox.</p>
+        <form class="newsletter-form" id="newsletterForm">
+            <input type="email" class="newsletter-input" placeholder="Enter your email address" required id="newsletterEmail">
+            <button type="submit" class="newsletter-btn">Subscribe</button>
+        </form>
+        <p id="newsletterMessage" style="display: none; margin-top: 1rem; color: #ff6b35;"></p>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Travel Pioneer</h3>
+                <p>Your gateway to extraordinary adventures around the world. We specialize in creating unforgettable travel experiences that connect you with diverse cultures, breathtaking landscapes, and lifetime memories.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook">📘</a>
+                    <a href="#" aria-label="Twitter">🐦</a>
+                    <a href="#" aria-label="Instagram">📷</a>
+                    <a href="#" aria-label="YouTube">📺</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="index.html">Home</a>
+                <a href="about.html">About Us</a>
+                <a href="destination.html">Destinations</a>
+                <a href="hotel_booking.html">Hotel Booking</a>
+                <a href="#">Travel Packages</a>
+                <a href="#">Blog</a>
+            </div>
+            <div class="footer-section">
+                <h3>Services</h3>
+                <a href="#">Flight Booking</a>
+                <a href="#">Hotel Reservations</a>
+                <a href="#">Car Rental</a>
+                <a href="#">Tour Packages</a>
+                <a href="#">Travel Insurance</a>
+                <a href="#">Visa Assistance</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Info</h3>
+                <p>📍 Mirpur-2,Dhaka,Bangladesh</p>
+                <p>📞 01727590390</p>
+                <p>✉️ travelpioneer@gmail.com</p>
+                <p>🕒 Mon-Fri: 9AM-6PM</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; <span id="currentYear"></span> Travel Pioneer. All rights reserved. | <a href="#" style="color: #ff6b35;">Privacy Policy</a> | <a href="#" style="color: #ff6b35;">Terms of Service</a></p>
+        </div>
+    </footer>
+
+    <!-- Destination Modal -->
+    <div class="modal" id="destinationModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <img src="" alt="Destination Image" class="modal-image" id="modalImage">
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div class="modal-subtitle" id="modalSubtitle"></div>
+            <p class="modal-description" id="modalDescription"></p>
+            <div class="modal-features" id="modalFeatures"></div>
+            <div class="modal-price" id="modalPrice"></div>
+            <a href="#" class="modal-cta" id="modalCta">Book Now</a>
+        </div>
+    </div>
+
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        const mobileMenuLinks = document.querySelectorAll('.mobile-menu-links a');
+        mobileMenuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+            });
+        });
+
+        // Set current year in footer
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // Destination Data - This would typically come from a backend API
+        const destinations = [
+            {
+                id: 1,
+                title: "cox's bazar",
+                subtitle: "Bangladesh",
+                description: "The world’s longest sea beach, where golden sands, rolling waves, and stunning sunsets create the perfect coastal getaway.",
+                image: "assets/cox's bazar.png",
+                categories: ["luxury", "beach"],
+                features: ["🏖️ Longest Sea Beach", "🌅 Sunset Views","🏞️ Hill Views"],
+                price: "From 2000",
+                badge: "Popular",
+                overlayTitle: "Romantic Getaway Paradise",
+                overlayText: "Famous for stunning sunsets and blue-domed churches"
+            },
+            {
+                id: 2,
+                title: "Bandarban",
+                subtitle: "Bangladesh",
+                description: "Experience the magic of Bandarban with its lush green hills, cascading waterfalls, serene temples, and stunning sunrises above the misty mountains.",
+                image: "assets/Bandarban.png",
+                categories: ["adventure", "cultural"],
+                features: ["⛰️ Hills & Mountains", "🌿 Nature Trails", "🏞️ Waterfalls"],
+                price: "From 1500",
+                badge: "Trending",
+                overlayTitle: "Hill of Buity",
+                overlayText: "Perfect blend of culture, adventure, and relaxation"
+            },
+            {
+                id: 3,
+                title: "Sylhet",
+                subtitle: "Bangladesh",
+                description: "Discover the charm of Sylhet with its lush green tea gardens, rolling hills, serene rivers, and mystical beauty of Jaflong and Ratargul Swamp Forest.",
+                image: "assets/Sylhet.png",
+                categories: ["adventure", "mountain", "luxury"],
+                features: ["🌿 Tea Gardens", "⛰️ Hills & Waterfalls", "🕌 Sufi Shrines"],
+                price: "From 1299",
+                badge: "Premium",
+                overlayTitle: "Buity of tea Garden",
+                overlayText: "Pristine peaks and world-class skiing"
+            },
+            {
+                id: 4,
+                title: "Tanguar haor",
+                subtitle: "Bangladesh",
+                description: "Discover the untouched beauty of Tanguar Haor, where vast wetlands meet serene waterscapes, vibrant birdlife, and floating villages.",
+                image: "assets/Tanguar haor.png",
+                categories: ["adventure", "cultural"],
+                features: ["🛶 Boat Rides", "🦜 Bird Watching", "🏕️ Nature Camping"],
+                price: "From 1899",
+                badge: "Historic",
+                overlayTitle: "Floating villages",
+                overlayText: "Lost Village of the Incas"
+            },
+            {
+                id: 5,
+                title: "Sajek valley",
+                subtitle: "Bangladesh",
+                description: "Discover the serene beauty of Sajek Valley, nestled in the hills of Rangamati. Surrounded by lush greenery, floating clouds, it’s a peaceful paradise above the clouds.",
+                image: "assets/Sajek valley.png",
+                categories: ["luxury"],
+                features: ["⛰️ Hilltop Views", "🌫️ Sea of Clouds", "🏕️ Nature Resorts"],
+                price: "From 1599",
+                badge: "Luxury",
+                overlayTitle: "peaceful paradise",
+                overlayText: "Ultimate luxury overwather villas"
+            },
+            {
+                id: 6,
+                title: "Rangamati",
+                subtitle: "Bangladesh",
+                description: "Discover the serene beauty of Rangamati, where lush green hills meet shimmering lakes, traditional tribal culture thrives",
+                image: "assets/Rangamati.png",
+                categories: ["adventure"],
+                features: ["🌄 Scenic Hills", "🚤 Lake Tours", "🌿 Tribal Culture"],
+                price: "From 2999",
+                badge: "Unique",
+                overlayTitle: "Culture Thrives",
+                overlayText: "Lush green hills meet shimmering lakes"
+            },
+        ];
+
+        // DOM Elements
+        const destinationsGrid = document.getElementById('destinationsGrid');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const newsletterForm = document.getElementById('newsletterForm');
+        const newsletterEmail = document.getElementById('newsletterEmail');
+        const newsletterMessage = document.getElementById('newsletterMessage');
+        const featuredCta = document.getElementById('featuredCta');
+        
+        // Modal Elements
+        const destinationModal = document.getElementById('destinationModal');
+        const closeModal = document.getElementById('closeModal');
+        const modalImage = document.getElementById('modalImage');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSubtitle = document.getElementById('modalSubtitle');
+        const modalDescription = document.getElementById('modalDescription');
+        const modalFeatures = document.getElementById('modalFeatures');
+        const modalPrice = document.getElementById('modalPrice');
+        const modalCta = document.getElementById('modalCta');
+
+        // Load destinations
+        function loadDestinations(destinationsToLoad) {
+            destinationsGrid.innerHTML = '';
+            
+            if (destinationsToLoad.length === 0) {
+                destinationsGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; font-size: 1.2rem;">No destinations found matching your criteria.</p>';
+                return;
+            }
+            
+            destinationsToLoad.forEach(destination => {
+                const destinationCard = document.createElement('div');
+                destinationCard.className = 'destination-card';
+                destinationCard.setAttribute('data-category', destination.categories.join(' '));
+                destinationCard.innerHTML = `
+                    <div class="destination-image">
+                        <img src="${destination.image}" alt="${destination.title}">
+                        ${destination.badge ? `<div class="destination-badge">${destination.badge}</div>` : ''}
+                        <div class="destination-overlay">
+                            <div class="destination-overlay-content">
+                                <h4>${destination.overlayTitle}</h4>
+                                <p>${destination.overlayText}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="destination-content">
+                        <div class="destination-subtitle">${destination.subtitle}</div>
+                        <h3 class="destination-title">${destination.title}</h3>
+                        <p class="destination-description">${destination.description}</p>
+                        <div class="destination-features">
+                            ${destination.features.map(feature => `<span class="feature-tag">${feature}</span>`).join('')}
+                        </div>
+                        <div class="destination-footer">
+                            <div>
+                                <div class="destination-price">${destination.price}</div>
+                                <div class="price-note">per person</div>
+                            </div>
+                            <button class="explore-btn" data-id="${destination.id}">Explore</button>
+                        </div>
+                    </div>
+                `;
+                destinationsGrid.appendChild(destinationCard);
+            });
+
+            // Add event listeners to all explore buttons
+            document.querySelectorAll('.explore-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const destinationId = parseInt(btn.getAttribute('data-id'));
+                    openDestinationModal(destinationId);
+                });
+            });
+        }
+
+        // Filter destinations
+        function filterDestinations(filter) {
+            if (filter === 'all') {
+                return destinations;
+            }
+            return destinations.filter(destination => 
+                destination.categories.includes(filter)
+            );
+        }
+
+        // Search destinations
+        function searchDestinations(term) {
+            if (!term) {
+                return destinations;
+            }
+            return destinations.filter(destination => 
+                destination.title.toLowerCase().includes(term) || 
+                destination.subtitle.toLowerCase().includes(term) ||
+                destination.description.toLowerCase().includes(term)
+            );
+        }
+
+        // Open destination modal
+        function openDestinationModal(id) {
+            const destination = destinations.find(d => d.id === id);
+            if (!destination) return;
+
+            modalImage.src = destination.image;
+            modalImage.alt = destination.title;
+            modalTitle.textContent = destination.title;
+            modalSubtitle.textContent = destination.subtitle;
+            modalDescription.textContent = destination.description;
+            modalPrice.textContent = destination.price;
+            
+            // Set features
+            modalFeatures.innerHTML = '';
+            destination.features.forEach(feature => {
+                const featureEl = document.createElement('div');
+                featureEl.className = 'modal-feature';
+                featureEl.textContent = feature;
+                modalFeatures.appendChild(featureEl);
+            });
+
+            // Set CTA link
+            modalCta.href = `hotel_booking.html?destination=${encodeURIComponent(destination.title)}`;
+
+            // Show modal
+            destinationModal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close modal
+        function closeDestinationModal() {
+            destinationModal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Show loading indicator
+            loadingIndicator.style.display = 'block';
+            
+            // Simulate loading data from API
+            setTimeout(() => {
+                loadDestinations(destinations);
+                loadingIndicator.style.display = 'none';
+            }, 1000);
+
+            // Filter button click handlers
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Remove active class from all buttons
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    // Add active class to clicked button
+                    button.classList.add('active');
+
+                    const filterValue = button.getAttribute('data-filter');
+                    const filteredDestinations = filterDestinations(filterValue);
+                    loadDestinations(filteredDestinations);
+                });
+            });
+
+            // Search functionality
+            searchBtn.addEventListener('click', () => {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                const searchedDestinations = searchDestinations(searchTerm);
+                loadDestinations(searchedDestinations);
+            });
+
+            searchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') {
+                    const searchTerm = searchInput.value.toLowerCase().trim();
+                    const searchedDestinations = searchDestinations(searchTerm);
+                    loadDestinations(searchedDestinations);
+                }
+            });
+
+            // Newsletter form submission
+            newsletterForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = newsletterEmail.value.trim();
+                
+                // Validate email
+                if (!email || !email.includes('@')) {
+                    newsletterMessage.textContent = 'Please enter a valid email address';
+                    newsletterMessage.style.display = 'block';
+                    return;
+                }
+                
+                // Here you would typically send the email to your backend
+                // For now, we'll simulate a successful submission
+                newsletterMessage.textContent = `Thank you for subscribing with ${email}!`;
+                newsletterMessage.style.display = 'block';
+                newsletterEmail.value = '';
+                
+                // Hide message after 5 seconds
+                setTimeout(() => {
+                    newsletterMessage.style.display = 'none';
+                }, 5000);
+            });
+
+            // Featured CTA click handler
+            featuredCta.addEventListener('click', (e) => {
+                e.preventDefault();
+                // Here you would typically redirect to a booking page
+                window.location.href = "hotel_booking.html?destination=New+Zealand";
+            });
+
+            // Modal close handlers
+            closeModal.addEventListener('click', closeDestinationModal);
+            window.addEventListener('click', (e) => {
+                if (e.target === destinationModal) {
+                    closeDestinationModal();
+                }
+            });
+
+            // Header scroll effect
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    document.querySelector('header').style.background = 'rgba(0, 0, 0, 0.95)';
+                } else {
+                    document.querySelector('header').style.background = 'rgba(0, 0, 0, 0.9)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

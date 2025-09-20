@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Booking - Travel Pioneer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ff6b35;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #ff6b35;
+        }
+
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #ff6b35;
+            border-radius: 3px;
+        }
+
+        /* Page Header */
+        .page-header {
+            margin-top: 80px;
+            padding: 3rem 5%;
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Search Section */
+        .search-section {
+            padding: 3rem 5%;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+
+        .search-form {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 1.5rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .search-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .search-btn:hover {
+            background: linear-gradient(135deg, #e55a2b, #d44a1a);
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 5%;
+            background: #f8f9fa;
+            min-height: 60vh;
+        }
+
+        .content-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 3rem;
+        }
+
+        /* Filters Sidebar */
+        .filters-sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+        }
+
+        .filters-sidebar h3 {
+            color: #ff6b35;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .filter-group {
+            margin-bottom: 2rem;
+        }
+
+        .filter-group h4 {
+            margin-bottom: 1rem;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .price-range {
+            margin-bottom: 1rem;
+        }
+
+        .price-inputs {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .price-inputs input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 0.8rem;
+            transform: scale(1.2);
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .star-filter {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .star-filter.active,
+        .star-filter:hover {
+            border-color: #ff6b35;
+            background: #ff6b35;
+            color: white;
+        }
+
+        /* Hotels Grid */
+        .hotels-grid {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .results-count {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .sort-dropdown {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .sort-dropdown:hover {
+            border-color: #ff6b35;
+        }
+
+        .sort-dropdown:focus {
+            outline: none;
+            border-color: #ff6b35;
+            box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.2);
+        }
+
+        /* Hotel Card */
+        .hotel-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            display: grid;
+            grid-template-columns: 300px 1fr auto;
+            gap: 0;
+        }
+
+        .hotel-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .hotel-image {
+            position: relative;
+            overflow: hidden;
+            height: 250px;
+        }
+
+        .hotel-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .hotel-card:hover .hotel-image img {
+            transform: scale(1.05);
+        }
+
+        .image-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .hotel-info {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hotel-header {
+            margin-bottom: 1rem;
+        }
+
+        .hotel-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .hotel-location {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .hotel-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stars {
+            color: #ffc107;
+            font-size: 1.1rem;
+        }
+
+        .rating-score {
+            background: #ff6b35;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .rating-text {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .hotel-amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .amenity {
+            background: #f0f0f0;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .hotel-pricing {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: end;
+            text-align: right;
+            border-left: 1px solid #eee;
+            min-width: 200px;
+        }
+
+        .price-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .current-price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b35;
+            margin-bottom: 0.2rem;
+        }
+
+        .price-note {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .book-btn {
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        .book-btn:hover {
+            background: linear-gradient(135deg, #e55a2b, #d44a1a);
+            transform: translateY(-2px);
+        }
+
+        .availability {
+            color: #28a745;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+
+        .pagination button {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover,
+        .pagination button.active {
+            background: #ff6b35;
+            color: white;
+            border-color: #ff6b35;
+        }
+
+        /* Footer */
+        footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 4rem 5% 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .footer-section h3 {
+            color: #ff6b35;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .footer-section a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-section a:hover {
+            color: #ff6b35;
+        }
+
+        .footer-section p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 0.8rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: #ff6b35;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #333;
+            color: #ccc;
+        }
+
+        /* Newsletter Section */
+        .newsletter-container {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .newsletter-container h4 {
+            color: #ff6b35;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .newsletter-container p {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .newsletter-container input[type="email"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 5px;
+            background: #3a3a3a;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .newsletter-container input[type="email"]::placeholder {
+            color: #aaa;
+        }
+
+        .newsletter-container button {
+            background: linear-gradient(135deg, #ff6b35, #e55a2b);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .newsletter-container button:hover {
+            background: linear-gradient(135deg, #e55a2b, #d44a1a);
+            transform: translateY(-2px);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b35;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal h3 {
+            margin-bottom: 1.5rem;
+            color: #ff6b35;
+        }
+
+        .modal-form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .modal-form input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 100%;
+        }
+
+        .modal-submit {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .content-wrapper {
+                grid-template-columns: 280px 1fr;
+                gap: 2rem;
+            }
+        }
+
+        @media (max-width: 968px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .filters-sidebar {
+                position: static;
+                margin-bottom: 2rem;
+            }
+
+            .hotel-card {
+                grid-template-columns: 1fr;
+            }
+
+            .hotel-pricing {
+                border-left: none;
+                border-top: 1px solid #eee;
+                text-align: left;
+                align-items: start;
+            }
+
+            .search-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .hotel-image img {
+                height: 200px;
+            }
+
+            .current-price {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <a href="#" class="logo">Travel Pioneer</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="about us.html">About Us</a></li>
+                <li><a href="destination.html">Destinations</a></li>
+                <li><a href="hotel_booking.html" class="active">Hotel Booking</a></li>
+                <li><a href="services.html">Services</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <h1>Find Your Perfect Stay</h1>
+        <p>Discover amazing hotels with the best deals and premium amenities</p>
+    </section>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <form class="search-form" id="searchForm">
+            <div class="search-grid">
+                <div class="form-group">
+                    <label for="destination">Destination</label>
+                    <input type="text" id="destination" placeholder="Where are you going?" value="Dhaka, Bangladesh">
+                </div>
+                <div class="form-group">
+                    <label for="checkin">Check-in</label>
+                    <input type="date" id="checkin">
+                </div>
+                <div class="form-group">
+                    <label for="checkout">Check-out</label>
+                    <input type="date" id="checkout">
+                </div>
+                <div class="form-group">
+                    <label for="guests">Guests</label>
+                    <select id="guests">
+                        <option value="1">1 Guest</option>
+                        <option value="2" selected>2 Guests</option>
+                        <option value="3">3 Guests</option>
+                        <option value="4">4 Guests</option>
+                        <option value="5+">5+ Guests</option>
+                    </select>
+                </div>
+                <button type="submit" class="search-btn">Search Hotels</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Main Content -->
+    <section class="main-content">
+        <div class="content-wrapper">
+            <!-- Filters Sidebar -->
+            <aside class="filters-sidebar">
+                <h3>Filter Results</h3>
+                
+                <div class="filter-group">
+                    <h4>Price Range (BDT)</h4>
+                    <div class="price-range">
+                        <div class="price-inputs">
+                            <input type="number" id="minPrice" placeholder="Min" value="1000" min="0">
+                            <span>-</span>
+                            <input type="number" id="maxPrice" placeholder="Max" value="5000" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Star Rating</h4>
+                    <div class="star-rating">
+                        <div class="star-filter" data-rating="3">3★</div>
+                        <div class="star-filter active" data-rating="4">4★</div>
+                        <div class="star-filter" data-rating="5">5★</div>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Hotel Type</h4>
+                    <div class="checkbox-group" id="hotelTypeFilter">
+                        <label><input type="checkbox" name="hotelType" value="hotel" checked> Hotel</label>
+                        <label><input type="checkbox" name="hotelType" value="resort"> Resort</label>
+                        <label><input type="checkbox" name="hotelType" value="boutique"> Boutique</label>
+                        <label><input type="checkbox" name="hotelType" value="apartment"> Apartment</label>
+                        <label><input type="checkbox" name="hotelType" value="villa"> Villa</label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Amenities</h4>
+                    <div class="checkbox-group" id="amenitiesFilter">
+                        <label><input type="checkbox" name="amenity" value="wifi" checked> Free WiFi</label>
+                        <label><input type="checkbox" name="amenity" value="pool"> Pool</label>
+                        <label><input type="checkbox" name="amenity" value="spa"> Spa</label>
+                        <label><input type="checkbox" name="amenity" value="gym"> Gym</label>
+                        <label><input type="checkbox" name="amenity" value="restaurant"> Restaurant</label>
+                        <label><input type="checkbox" name="amenity" value="petFriendly"> Pet Friendly</label>
+                        <label><input type="checkbox" name="amenity" value="airConditioning"> Air Conditioning</label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Distance from Center</h4>
+                    <div class="checkbox-group" id="distanceFilter">
+                        <label><input type="checkbox" name="distance" value="1"> Less than 1km</label>
+                        <label><input type="checkbox" name="distance" value="3" checked> Less than 3km</label>
+                        <label><input type="checkbox" name="distance" value="5"> Less than 5km</label>
+                        <label><input type="checkbox" name="distance" value="any"> Any distance</label>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Hotels Grid -->
+            <div class="hotels-section">
+                <div class="results-header">
+                    <div class="results-count" id="resultsCount">Found 8 hotels in Bangladesh</div>
+                    <select class="sort-dropdown" id="sortDropdown">
+                        <option value="recommended">Sort by: Recommended</option>
+                        <option value="priceLow">Price: Low to High</option>
+                        <option value="priceHigh">Price: High to Low</option>
+                        <option value="stars">Star Rating</option>
+                        <option value="rating">Guest Rating</option>
+                        <option value="distance">Distance</option>
+                    </select>
+                </div>
+
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Searching for the best hotels...</p>
+                </div>
+
+                <div class="hotels-grid" id="hotelsGrid">
+                    <!-- Hotel cards will be dynamically inserted here by JavaScript -->
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <button id="prevPage">← Previous</button>
+                    <button class="active" data-page="1">1</button>
+                    <button data-page="2">2</button>
+                    <button id="nextPage">Next →</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Travel Pioneer</h3>
+                <p>Your trusted partner for extraordinary travel experiences. We specialize in creating personalized journeys that inspire and transform.</p>
+                <div class="social-links">
+                    <a href="#">f</a>
+                    <a href="#">t</a>
+                    <a href="#">i</a>
+                    <a href="#">y</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="#">Home</a>
+                <a href="#">About Us</a>
+                <a href="#">Destinations</a>
+                <a href="#">Hotel Booking</a>
+                <a href="#">Services</a>
+                <a href="#">Contact Us</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Info</h3>
+                <p>123 Travel Street, Suite 100</p>
+                <p>Dhaka, Bangladesh</p>
+                <p>Phone: +880 1234 567890</p>
+                <p>Email: info@travelpioneer.com</p>
+            </div>
+            <div class="footer-section">
+                <h3>Newsletter</h3>
+                <div class="newsletter-container">
+                    <h4>Stay Updated</h4>
+                    <p>Subscribe to our newsletter for the latest travel deals and updates.</p>
+                    <form id="newsletterForm">
+                        <input type="email" placeholder="Your email address" required>
+                        <button type="submit">Subscribe Now</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 Travel Pioneer. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Booking Modal -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h3>Complete Your Booking</h3>
+            <form class="modal-form" id="bookingForm">
+                <input type="text" id="hotelName" readonly>
+                <input type="text" id="bookingDates" readonly>
+                <input type="text" placeholder="Full Name" required>
+                <input type="email" placeholder="Email Address" required>
+                <input type="tel" placeholder="Phone Number" required>
+                <input type="text" placeholder="Special Requests (Optional)">
+                <button type="submit" class="modal-submit">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Updated hotel data with Bangladeshi hotels and BDT prices
+        const hotelsData = [
+            {
+                id: 1,
+                name: "Grand Sultan Tea Resort",
+                location: "Sreemangal, Bangladesh",
+                distance: 0.5,
+                rating: 8.9,
+                stars: 4,
+                reviews: 847,
+                amenities: ["wifi", "pool", "spa", "restaurant", "gym"],
+                type: "resort",
+                price: 4500,
+                originalPrice: 5000,
+                image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                badge: "Best Value",
+                availability: "Only 2 rooms left!"
+            },
+            {
+                id: 2,
+                name: "Cox's Bazar Beach Resort",
+                location: "Cox's Bazar, Bangladesh",
+                distance: 1.2,
+                rating: 9.2,
+                stars: 5,
+                reviews: 892,
+                amenities: ["wifi", "pool", "beachAccess", "restaurant", "spa"],
+                type: "resort",
+                price: 5000,
+                originalPrice: 5000,
+                image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                badge: "Popular",
+                availability: "Available"
+            },
+            {
+                id: 3,
+                name: "Nilgiri Resort",
+                location: "Bandarban, Bangladesh",
+                distance: 2.1,
+                rating: 8.7,
+                stars: 4,
+                reviews: 634,
+                amenities: ["wifi", "mountainView", "restaurant", "hiking"],
+                type: "resort",
+                price: 3500,
+                originalPrice: 4000,
+                image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                badge: "Hill View",
+                availability: "Available"
+            },
+            {
+                id: 4,
+                name: "Pan Pacific Sonargaon",
+                location: "Dhaka, Bangladesh",
+                distance: 0.5,
+                rating: 9.5,
+                stars: 5,
+                reviews: 421,
+                amenities: ["wifi", "pool", "spa", "restaurant", "gym", "airConditioning"],
+                type: "hotel",
+                price: 5000,
+                originalPrice: 5000,
+                image: "https://images.unsplash.com/photo-1590490360182-c33d57733427?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                badge: "Luxury",
+                availability: "Available"
+            },
+            {
+                id: 5,
+                name: "Rangamati Hill View Hotel",
+                location: "Rangamati, Bangladesh",
+                distance: 1.5,
+                rating: 8.5,
+                stars: 4,
+                reviews: 532,
+                amenities: ["wifi", "lakeView", "restaurant", "boating"],
+                type: "hotel",
+                price: 3200,
+                originalPrice: 3500,
+                image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                badge: "Lake View",
+                availability: "Only 1 room left!"
+            },
+            {
+                id: 6,
+                name: "Sundarbans Eco Resort",
+                location: "Khulna, Bangladesh",
+                distance: 3.2,
+                rating: 8.3,
+                stars: 4,
+                reviews: 387,
+                amenities: ["wifi", "ecoFriendly", "restaurant", "wildlifeTour"],
+                type: "resort",
+                price: 3800,
+                originalPrice: 4200,
+                image: "https://images.unsplash.com/photo-1522798514-97ceb8c4f1c8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                badge: "Eco Friendly",
+                availability: "Available"
+            },
+            {
+                id: 7,
+                name: "Saint Martin Resort",
+                location: "Saint Martin, Bangladesh",
+                distance: 0.7,
+                rating: 9.0,
+                stars: 5,
+                reviews: 156,
+                amenities: ["wifi", "beachFront", "restaurant", "snorkeling"],
+                type: "resort",
+                price: 4800,
+                originalPrice: 5500,
+                image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                badge: "Island Paradise",
+                availability: "Available"
+            },
+            {
+                id: 8,
+                name: "Paharpur Heritage Hotel",
+                location: "Naogaon, Bangladesh",
+                distance: 1.8,
+                rating: 8.6,
+                stars: 4,
+                reviews: 478,
+                amenities: ["wifi", "historicSite", "restaurant", "culturalTour"],
+                type: "hotel",
+                price: 2800,
+                originalPrice: 3200,
+                image: "https://images.unsplash.com/photo-1517840901100-8179e982acb7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                badge: "Heritage",
+                availability: "Available"
+            }
+        ];
+
+        // DOM Elements
+        const searchForm = document.getElementById('searchForm');
+        const destinationInput = document.getElementById('destination');
+        const checkinInput = document.getElementById('checkin');
+        const checkoutInput = document.getElementById('checkout');
+        const guestsSelect = document.getElementById('guests');
+        const minPriceInput = document.getElementById('minPrice');
+        const maxPriceInput = document.getElementById('maxPrice');
+        const starFilters = document.querySelectorAll('.star-filter');
+        const hotelTypeCheckboxes = document.querySelectorAll('input[name="hotelType"]');
+        const amenitiesCheckboxes = document.querySelectorAll('input[name="amenity"]');
+        const distanceCheckboxes = document.querySelectorAll('input[name="distance"]');
+        const sortDropdown = document.getElementById('sortDropdown');
+        const hotelsGrid = document.getElementById('hotelsGrid');
+        const resultsCount = document.getElementById('resultsCount');
+        const pagination = document.getElementById('pagination');
+        const prevPageBtn = document.getElementById('prevPage');
+        const nextPageBtn = document.getElementById('nextPage');
+        const pageButtons = document.querySelectorAll('.pagination button[data-page]');
+        const loadingElement = document.querySelector('.loading');
+        const toast = document.getElementById('toast');
+        const bookingModal = document.getElementById('bookingModal');
+        const closeModalBtn = document.getElementById('closeModal');
+        const bookingForm = document.getElementById('bookingForm');
+        const hotelNameInput = document.getElementById('hotelName');
+        const bookingDatesInput = document.getElementById('bookingDates');
+        const newsletterForm = document.getElementById('newsletterForm');
+
+        // Current state
+        let currentPage = 1;
+        const hotelsPerPage = 4;
+        let filteredHotels = [...hotelsData];
+        let selectedHotel = null;
+        let selectedCheckin = '';
+        let selectedCheckout = '';
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default dates (today + 2 days)
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const dayAfter = new Date(tomorrow);
+            dayAfter.setDate(dayAfter.getDate() + 1);
+
+            checkinInput.valueAsDate = tomorrow;
+            checkoutInput.valueAsDate = dayAfter;
+
+            // Format dates for display
+            selectedCheckin = formatDate(tomorrow);
+            selectedCheckout = formatDate(dayAfter);
+
+            // Render initial hotels
+            renderHotels();
+            updatePagination();
+
+            // Add event listeners
+            searchForm.addEventListener('submit', handleSearch);
+            starFilters.forEach(star => star.addEventListener('click', toggleStarFilter));
+            hotelTypeCheckboxes.forEach(checkbox => checkbox.addEventListener('change', applyFilters));
+            amenitiesCheckboxes.forEach(checkbox => checkbox.addEventListener('change', applyFilters));
+            distanceCheckboxes.forEach(checkbox => checkbox.addEventListener('change', applyFilters));
+            
+            // Updated price input event listeners
+            minPriceInput.addEventListener('input', function() {
+                if (parseInt(this.value) > parseInt(maxPriceInput.value)) {
+                    this.value = maxPriceInput.value;
+                }
+                applyFilters();
+            });
+            
+            maxPriceInput.addEventListener('input', function() {
+                if (parseInt(this.value) < parseInt(minPriceInput.value)) {
+                    this.value = minPriceInput.value;
+                }
+                applyFilters();
+            });
+            
+            // Prevent form submission when pressing Enter in price inputs
+            minPriceInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyFilters();
+                }
+            });
+            
+            maxPriceInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyFilters();
+                }
+            });
+            
+            sortDropdown.addEventListener('change', applyFilters);
+            pageButtons.forEach(button => button.addEventListener('click', changePage));
+            prevPageBtn.addEventListener('click', goToPrevPage);
+            nextPageBtn.addEventListener('click', goToNextPage);
+            closeModalBtn.addEventListener('click', closeModal);
+            bookingForm.addEventListener('submit', handleBooking);
+            newsletterForm.addEventListener('submit', handleNewsletter);
+
+            // Listen for clicks outside modal to close it
+            window.addEventListener('click', function(event) {
+                if (event.target === bookingModal) {
+                    closeModal();
+                }
+            });
+        });
+
+        // Format date as YYYY-MM-DD
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Handle search form submission
+        function handleSearch(e) {
+            e.preventDefault();
+            
+            // Show loading animation
+            loadingElement.style.display = 'block';
+            hotelsGrid.innerHTML = '';
+            
+            // Get search parameters
+            const destination = destinationInput.value.toLowerCase().trim();
+            selectedCheckin = checkinInput.value;
+            selectedCheckout = checkoutInput.value;
+            const guests = guestsSelect.value;
+            
+            // Filter hotels by destination
+            filteredHotels = hotelsData.filter(hotel => {
+                return hotel.location.toLowerCase().includes(destination) || 
+                       hotel.name.toLowerCase().includes(destination);
+            });
+            
+            // Update results count
+            if (filteredHotels.length === 0) {
+                resultsCount.textContent = `No hotels found in ${destinationInput.value}`;
+            } else {
+                resultsCount.textContent = `Found ${filteredHotels.length} hotels in ${destinationInput.value}`;
+            }
+            
+            // Apply other filters
+            applyFilters();
+            
+            // Hide loading animation
+            loadingElement.style.display = 'none';
+            
+            // Show toast notification
+            if (filteredHotels.length === 0) {
+                showToast(`No hotels found in ${destinationInput.value}`);
+            } else {
+                showToast(`Found ${filteredHotels.length} hotels in ${destinationInput.value}`);
+            }
+        }
+
+        // Toggle star rating filter
+        function toggleStarFilter(e) {
+            starFilters.forEach(star => star.classList.remove('active'));
+            this.classList.add('active');
+            applyFilters();
+        }
+
+        // Apply all filters and sorting
+        function applyFilters() {
+            // Get active filters
+            const minPrice = parseInt(minPriceInput.value) || 0;
+            const maxPrice = parseInt(maxPriceInput.value) || Infinity;
+            const activeStarRating = document.querySelector('.star-filter.active').dataset.rating;
+            const selectedHotelTypes = Array.from(hotelTypeCheckboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.value);
+            const selectedAmenities = Array.from(amenitiesCheckboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.value);
+            const selectedDistance = Array.from(distanceCheckboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.value === "any" ? Infinity : parseInt(checkbox.value));
+            
+            // Filter hotels
+            let tempFilteredHotels = [...hotelsData];
+            
+            // Apply destination filter first
+            const destination = destinationInput.value.toLowerCase().trim();
+            if (destination) {
+                tempFilteredHotels = tempFilteredHotels.filter(hotel => {
+                    return hotel.location.toLowerCase().includes(destination) || 
+                           hotel.name.toLowerCase().includes(destination);
+                });
+            }
+            
+            // Apply other filters
+            tempFilteredHotels = tempFilteredHotels.filter(hotel => {
+                // Price filter
+                if (hotel.price < minPrice || hotel.price > maxPrice) return false;
+                
+                // Star rating filter
+                if (parseInt(activeStarRating)) {
+                    if (hotel.stars !== parseInt(activeStarRating)) return false;
+                }
+                
+                // Hotel type filter
+                if (selectedHotelTypes.length > 0 && !selectedHotelTypes.includes(hotel.type)) return false;
+                
+                // Amenities filter
+                if (selectedAmenities.length > 0) {
+                    const hasAllAmenities = selectedAmenities.every(amenity => 
+                        hotel.amenities.includes(amenity)
+                    );
+                    if (!hasAllAmenities) return false;
+                }
+                
+                // Distance filter
+                if (selectedDistance.length > 0) {
+                    const withinDistance = selectedDistance.some(maxDist => 
+                        hotel.distance <= maxDist
+                    );
+                    if (!withinDistance) return false;
+                }
+                
+                return true;
+            });
+            
+            filteredHotels = tempFilteredHotels;
+            
+            // Sort hotels
+            const sortValue = sortDropdown.value;
+            switch(sortValue) {
+                case 'priceLow':
+                    filteredHotels.sort((a, b) => a.price - b.price);
+                    break;
+                case 'priceHigh':
+                    filteredHotels.sort((a, b) => b.price - a.price);
+                    break;
+                case 'stars':
+                    filteredHotels.sort((a, b) => b.stars - a.stars);
+                    break;
+                case 'rating':
+                    filteredHotels.sort((a, b) => b.rating - a.rating);
+                    break;
+                case 'distance':
+                    filteredHotels.sort((a, b) => a.distance - b.distance);
+                    break;
+                default: // 'recommended'
+                    // Default sorting (could be based on some recommendation score)
+                    filteredHotels.sort((a, b) => (b.rating * 2 + b.stars) - (a.rating * 2 + a.stars));
+            }
+            
+            // Update results count
+            if (filteredHotels.length === 0) {
+                resultsCount.textContent = `No hotels found in ${destinationInput.value}`;
+            } else {
+                resultsCount.textContent = `Found ${filteredHotels.length} hotels in ${destinationInput.value}`;
+            }
+            
+            // Reset to first page and render
+            currentPage = 1;
+            renderHotels();
+            updatePagination();
+        }
+
+        // Render hotels for current page
+        function renderHotels() {
+            hotelsGrid.innerHTML = '';
+            
+            if (filteredHotels.length === 0) {
+                hotelsGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">No hotels match your search criteria. Please try adjusting your filters.</p>';
+                return;
+            }
+            
+            const startIndex = (currentPage - 1) * hotelsPerPage;
+            const endIndex = Math.min(startIndex + hotelsPerPage, filteredHotels.length);
+            const hotelsToShow = filteredHotels.slice(startIndex, endIndex);
+            
+            hotelsToShow.forEach(hotel => {
+                const hotelCard = document.createElement('div');
+                hotelCard.className = 'hotel-card';
+                hotelCard.innerHTML = `
+                    <div class="hotel-image">
+                        <img src="${hotel.image}" alt="${hotel.name}" onerror="this.src='https://via.placeholder.com/300x200?text=Hotel+Image'">
+                        ${hotel.badge ? `<div class="image-badge">${hotel.badge}</div>` : ''}
+                    </div>
+                    <div class="hotel-info">
+                        <div class="hotel-header">
+                            <h3 class="hotel-name">${hotel.name}</h3>
+                            <p class="hotel-location">📍 ${hotel.location} - ${hotel.distance}km from center</p>
+                            <div class="hotel-rating">
+                                <span class="stars">${'★'.repeat(hotel.stars)}${'☆'.repeat(5 - hotel.stars)}</span>
+                                <span class="rating-score">${hotel.rating}</span>
+                                <span class="rating-text">${getRatingText(hotel.rating)} (${hotel.reviews} reviews)</span>
+                            </div>
+                        </div>
+                        <div class="hotel-amenities">
+                            ${hotel.amenities.map(amenity => `<span class="amenity">${formatAmenity(amenity)}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="hotel-pricing">
+                        <div class="price-section">
+                            ${hotel.originalPrice > hotel.price ? `<div class="original-price">৳${hotel.originalPrice}</div>` : ''}
+                            <div class="current-price">৳${hotel.price}</div>
+                            <div class="price-note">per night</div>
+                        </div>
+                        <div class="availability">${hotel.availability}</div>
+                        <button class="book-btn" data-id="${hotel.id}">Book Now</button>
+                    </div>
+                `;
+                
+                hotelsGrid.appendChild(hotelCard);
+            });
+            
+            // Add event listeners to book buttons
+            document.querySelectorAll('.book-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const hotelId = parseInt(this.dataset.id);
+                    selectedHotel = filteredHotels.find(hotel => hotel.id === hotelId);
+                    openModal();
+                });
+            });
+        }
+
+        // Helper function to get rating text
+        function getRatingText(rating) {
+            if (rating >= 9) return 'Exceptional';
+            if (rating >= 8) return 'Excellent';
+            if (rating >= 7) return 'Very Good';
+            if (rating >= 6) return 'Good';
+            return 'Fair';
+        }
+
+        // Helper function to format amenity names
+        function formatAmenity(amenity) {
+            const words = amenity.replace(/([A-Z])/g, ' $1');
+            return words.charAt(0).toUpperCase() + words.slice(1);
+        }
+
+        // Update pagination buttons
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredHotels.length / hotelsPerPage);
+            
+            // Hide pagination if only one page
+            if (totalPages <= 1) {
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            pagination.style.display = 'flex';
+            
+            // Update page buttons
+            pageButtons.forEach(button => {
+                const pageNum = parseInt(button.dataset.page);
+                button.classList.toggle('active', pageNum === currentPage);
+                button.style.display = pageNum <= totalPages ? 'block' : 'none';
+            });
+            
+            // Enable/disable prev/next buttons
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = currentPage === totalPages;
+        }
+
+        // Change page
+        function changePage(e) {
+            currentPage = parseInt(this.dataset.page);
+            renderHotels();
+            updatePagination();
+            window.scrollTo({ top: hotelsGrid.offsetTop - 100, behavior: 'smooth' });
+        }
+
+        // Go to previous page
+        function goToPrevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderHotels();
+                updatePagination();
+                window.scrollTo({ top: hotelsGrid.offsetTop - 100, behavior: 'smooth' });
+            }
+        }
+
+        // Go to next page
+        function goToNextPage() {
+            const totalPages = Math.ceil(filteredHotels.length / hotelsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderHotels();
+                updatePagination();
+                window.scrollTo({ top: hotelsGrid.offsetTop - 100, behavior: 'smooth' });
+            }
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Open booking modal
+        function openModal() {
+            if (!selectedHotel) return;
+            
+            hotelNameInput.value = selectedHotel.name;
+            bookingDatesInput.value = `${selectedCheckin} to ${selectedCheckout}`;
+            bookingModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close booking modal
+        function closeModal() {
+            bookingModal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Handle booking form submission
+        function handleBooking(e) {
+            e.preventDefault();
+            
+            // In a real app, we would send this data to the server
+            const formData = new FormData(bookingForm);
+            const bookingData = {
+                hotel: selectedHotel.name,
+                dates: `${selectedCheckin} to ${selectedCheckout}`,
+                name: formData.get('name'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                requests: formData.get('requests')
+            };
+            
+            console.log('Booking submitted:', bookingData);
+            
+            // Show success message
+            showToast(`Booking confirmed at ${selectedHotel.name}!`);
+            
+            // Close modal and reset form
+            closeModal();
+            bookingForm.reset();
+        }
+
+        // Handle newsletter subscription
+        function handleNewsletter(e) {
+            e.preventDefault();
+            const email = this.querySelector('input[type="email"]').value;
+            
+            // In a real app, we would send this to the server
+            console.log('Newsletter subscription:', email);
+            
+            // Show success message
+            showToast('Thanks for subscribing to our newsletter!');
+            
+            // Reset form
+            this.reset();
+        }
+    </script>
+</body>
+</html>
